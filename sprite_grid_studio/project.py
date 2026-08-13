@@ -101,7 +101,7 @@ def load_project(
     project_path = Path(path).expanduser().resolve()
     payload = json.loads(project_path.read_text(encoding="utf-8"))
     if int(payload.get("version", 0)) != PROJECT_VERSION:
-        raise ValueError("Versione del progetto non supportata.")
+        raise ValueError("Unsupported project version.")
     pairs = [
         (
             Path(item["image"]).expanduser().resolve(),
@@ -110,7 +110,7 @@ def load_project(
         for item in payload.get("animations", [])
     ]
     if not pairs:
-        raise ValueError("Il progetto non contiene animazioni.")
+        raise ValueError("The project contains no animations.")
     settings = settings_from_dict(payload.get("settings", {}))
     options = {
         str(Path(item["image"]).expanduser().resolve()): {

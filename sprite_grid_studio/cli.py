@@ -13,13 +13,13 @@ from .models import AnalysisSettings, Margins
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="sprite-grid-studio",
-        description="Genera JSON pixel-perfect da spritesheet su griglia.",
+        description="Generate pixel-perfect JSON data from grid-based spritesheets.",
     )
-    parser.add_argument("images", nargs="+", type=Path, help="Una o più PNG dello stesso personaggio")
-    parser.add_argument("--json", type=Path, help="JSON esplicito, valido con una sola PNG")
-    parser.add_argument("-o", "--output-dir", type=Path, required=True, help="Cartella di esportazione")
+    parser.add_argument("images", nargs="+", type=Path, help="One or more PNG files for the same character")
+    parser.add_argument("--json", type=Path, help="Explicit JSON file; valid with a single PNG only")
+    parser.add_argument("-o", "--output-dir", type=Path, required=True, help="Export directory")
     parser.add_argument("--preset", choices=("lossless", "boss", "custom"), default="lossless")
-    parser.add_argument("--threshold", type=int, default=None, help="Soglia alpha 0–254")
+    parser.add_argument("--threshold", type=int, default=None, help="Alpha threshold, 0–254")
     parser.add_argument("--background-tolerance", type=int, default=0)
     parser.add_argument(
         "--padding",
@@ -29,27 +29,27 @@ def build_parser() -> argparse.ArgumentParser:
         default=None,
     )
     parser.add_argument("--anchor", choices=("grid", "feet"), default="feet")
-    parser.add_argument("--separate", action="store_true", help="Non uniformare le animazioni")
-    parser.add_argument("--square", action="store_true", help="Forza celle quadrate")
+    parser.add_argument("--separate", action="store_true", help="Keep animation crop sizes independent")
+    parser.add_argument("--square", action="store_true", help="Force square cells")
     frame_size_group = parser.add_mutually_exclusive_group()
     frame_size_group.add_argument(
         "--frame-size",
         nargs=2,
         type=int,
         metavar=("WIDTH", "HEIGHT"),
-        help="Imposta direttamente il frame_size finale",
+        help="Set the final frame_size directly",
     )
     frame_size_group.add_argument(
         "--frame-size-by-height",
         type=int,
         metavar="HEIGHT",
-        help="Celle separate: mantiene HEIGHT e calcola W per ogni animazione",
+        help="Separate cells: keep HEIGHT and calculate W for each animation",
     )
     frame_size_group.add_argument(
         "--frame-size-by-width",
         type=int,
         metavar="WIDTH",
-        help="Celle separate: mantiene WIDTH e calcola H per ogni animazione",
+        help="Separate cells: keep WIDTH and calculate H for each animation",
     )
     parser.add_argument("--overwrite", action="store_true")
     return parser
@@ -87,7 +87,7 @@ def _settings_from_args(args: argparse.Namespace) -> AnalysisSettings:
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     if args.json and len(args.images) != 1:
-        print("--json può essere usato soltanto con una PNG.", file=sys.stderr)
+        print("--json can only be used with a single PNG.", file=sys.stderr)
         return 2
     try:
         settings = _settings_from_args(args)
@@ -118,7 +118,7 @@ def main(argv: list[str] | None = None) -> int:
             frame_sizes=frame_sizes,
         )
     except (OSError, ValueError) as error:
-        print(f"Errore: {error}", file=sys.stderr)
+        print(f"Error: {error}", file=sys.stderr)
         return 1
 
     for analysis, destination in zip(analyses, destinations, strict=True):
@@ -126,12 +126,12 @@ def main(argv: list[str] | None = None) -> int:
         pivot = layout.pivot_for(analysis)
         frame_size = frame_sizes.get(analysis.identity, (rect.width, rect.height))
         print(
-            f"{analysis.name}: griglia {analysis.grid.columns}×{analysis.grid.rows}, "
-            f"cella {rect.width}×{rect.height} @ ({rect.left},{rect.top}), "
+            f"{analysis.name}: grid {analysis.grid.columns}×{analysis.grid.rows}, "
+            f"cell {rect.width}×{rect.height} @ ({rect.left},{rect.top}), "
             f"frame_size {frame_size[0]}×{frame_size[1]}, pivot {pivot} -> {destination}"
         )
     for warning in [*layout.warnings, *(item for analysis in analyses for item in analysis.warnings)]:
-        print(f"Avviso: {warning}", file=sys.stderr)
+        print(f"Warning: {warning}", file=sys.stderr)
     return 0
 
 

@@ -1,102 +1,108 @@
 # Sprite Grid Studio
 
-Sprite Grid Studio genera JSON pixel-perfect da spritesheet organizzate su una griglia più grande del personaggio. Analizza tutti i frame, trova i pixel visibili e crea una cella fissa abbastanza grande da contenere ogni movimento.
+Sprite Grid Studio generates pixel-perfect JSON data from spritesheets whose source grid cells are larger than the character they contain. It analyzes every frame, detects the visible pixels, and creates a stable crop large enough to contain the entire animation without jitter.
 
-La PNG originale non viene modificata. I JSON esportati mantengono esattamente il nome dei JSON sorgente, così i riferimenti della codebase di gioco restano validi.
+The original PNG files are never modified. Exported JSON files keep the exact source filename, so existing game references continue to work.
 
-## Funzioni principali
+## Features
 
-- rilevamento tramite alpha, incluse PNG indicizzate con trasparenza in palette;
-- fallback per immagini con sfondo opaco e tolleranza colore regolabile;
-- griglia sorgente dedotta anche da JSON già ritagliati;
-- rettangolo comune lossless per tutti i frame;
-- soglia alpha e padding separato sui quattro lati;
-- scaler `meta.frame_size` modificabile senza alterare i rettangoli dei frame;
-- toggle per mantenere la proporzione `W:H` durante la modifica dello scaler;
-- modalità con cella, scaler e ingombro distinti per idle, walk, attack e ogni altra animazione;
-- preset `Lossless` e `Come Boss`;
-- allineamento sulla griglia oppure sul pivot dei piedi;
-- cella comune tra idle, walk, attack e altre animazioni;
-- pivot e griglia correggibili manualmente;
-- riproduzione continua di una singola animazione o di tutte le animazioni caricate;
-- caricamento in blocco di tutte le coppie `PNG + JSON` presenti nella cartella di un personaggio;
-- cambio personaggio atomico: la lista corrente viene sostituita solo dopo aver validato la nuova cartella;
-- overlay di griglia sorgente, contenuto rilevato e cella esportata;
-- salvataggio di sessioni `.sgs.json`;
-- esportazione atomica senza sovrascrittura involontaria;
-- cartella di esportazione proposta automaticamente dalla posizione del JSON sorgente selezionato;
-- GUI e CLI utilizzabili con lo stesso motore.
+- alpha-based detection, including indexed PNG files with palette transparency;
+- opaque-background fallback with adjustable color tolerance;
+- source-grid inference, including JSON files that already contain trimmed rectangles;
+- one lossless crop shared by every frame in an animation;
+- independent alpha threshold and padding on all four sides;
+- editable `meta.frame_size` scaler that does not alter frame rectangles;
+- optional W:H aspect-ratio lock;
+- separate crop, scaler, and footprint for idle, walk, attack, or any other animation;
+- `Lossless` and `Match Boss` presets;
+- grid-based or feet-pivot alignment;
+- optional shared cell across every animation for the same character;
+- manual grid and pivot correction;
+- continuous preview of one animation or every loaded animation;
+- bulk loading of all matching `PNG + JSON` pairs in a character folder;
+- atomic character switching: the current list is replaced only after the new folder passes validation;
+- source-grid, detected-content, and exported-cell overlays;
+- `.sgs.json` project files;
+- atomic exports with overwrite protection;
+- export dialogs that start in the selected source JSON folder;
+- GUI and CLI powered by the same analysis engine.
 
-## Avvio rapido su macOS
+## Quick start on macOS
 
-È richiesto Python 3.10 o successivo con Tkinter e Pillow.
+Sprite Grid Studio requires Python 3.10 or later with Tkinter and Pillow.
 
-Se Pillow è già installato, fare doppio clic su:
+If Pillow is already installed, double-click:
 
 ```text
 launch.command
 ```
 
-L'avvio normale apre una sessione vuota: nessun esempio, progetto o file viene caricato automaticamente.
+The normal launch starts with an empty session. No examples, projects, or source files are opened automatically.
 
-Al primo avvio macOS potrebbe richiedere di aprirlo tramite clic destro → **Apri**.
+On first launch, macOS may require right-clicking `launch.command` and selecting **Open**.
 
-In alternativa, dal Terminale:
+Alternatively, run it from Terminal:
 
 ```bash
-cd /percorso/sprite-grid-studio
+cd /path/to/sprite-grid-studio
 python3 -m pip install -r requirements.txt
 python3 run.py
 ```
 
-È possibile aprire subito una o più animazioni:
+You can also open one or more animations immediately:
 
 ```bash
 python3 run.py idle.png walk.png attack.png
 ```
 
-Il JSON deve avere lo stesso nome della PNG. Se non viene trovato, la GUI chiede di selezionarlo.
+Each JSON file should share its PNG filename. If it cannot be found automatically, the GUI asks you to select it.
 
-## Flusso consigliato per un personaggio
+## Recommended character workflow
 
-1. Premere **+ PNG** e selezionare insieme idle, walk, attack e le altre azioni.
-2. Scegliere **Cella comune al personaggio** oppure **Cella separata per animazione**.
-3. Premere **Riproduci** con l’opzione **Tutte** attiva.
-4. Controllare che il personaggio non si sposti cambiando animazione.
-5. Se necessario, correggere alpha, padding, griglia o pivot.
-6. In **frame_size · scaler gioco**, lasciare il valore automatico oppure impostare `W × H` e premere **Applica W × H**.
-7. Premere **Esporta JSON**: il navigatore parte dalla cartella del JSON sorgente dell'animazione selezionata, senza confermarla automaticamente, e consente di navigare o creare liberamente altre cartelle.
+1. Click **+ PNG** and select idle, walk, attack, and the other actions together.
+2. Choose **Shared character cell** or **Separate cell per animation**.
+3. Click **Play** with **All** enabled.
+4. Confirm that the character remains aligned when the preview changes animation.
+5. Adjust alpha, padding, grid, or pivot when necessary.
+6. Under **frame_size · game scaler**, keep the automatic value or enter `W × H` and click **Apply W × H**.
+7. Click **Export JSON**. The file browser starts in the selected animation's source JSON folder, while still allowing you to navigate to or create another folder.
 
-Anche **+ PNG**, **Apri progetto** e **Salva progetto** usano come punto di partenza la cartella sorgente corrente. La posizione iniziale serve soltanto a orientare il navigatore: nessun file viene preselezionato o aperto senza una scelta esplicita.
+**+ PNG**, **Open Project**, and **Save Project** also start from the current source folder. The initial folder only helps navigation; no file is preselected or opened without an explicit choice.
 
-In alternativa, **Apri cartella…** carica automaticamente tutte le coppie `nome.png + nome.json` contenute direttamente nella cartella scelta. **Cambia personaggio…** esegue la stessa scansione, ma sostituisce l'intera lista corrente. Se si annulla la scelta, la cartella è vuota o l'analisi fallisce, il personaggio già caricato rimane invariato.
+**Open Folder…** loads every direct `name.png + name.json` pair in the selected folder. **Change Character…** performs the same scan but replaces the current animation list. Canceling the dialog, selecting an empty folder, or encountering an analysis error leaves the currently loaded character unchanged.
 
-Quando **Cambia personaggio…** riesce, il `frame_size` manuale del personaggio precedente viene eliminato e il nuovo personaggio riparte dalla propria misura automatica. Se **Mantieni proporzione W:H** è attivo, il toggle rimane attivo ma il rapporto viene catturato nuovamente dalla misura base del nuovo personaggio. Se il cambio fallisce, misura e rapporto precedenti vengono ripristinati.
+After a successful character change, manual `frame_size` values from the previous character are cleared. If **Lock W:H aspect ratio** is enabled, the toggle remains active but the ratio is recaptured from each new animation's automatic crop.
 
-La cella comune ha la stessa larghezza e altezza per tutte le animazioni. La cella separata rimane fissa tra tutti i frame della stessa animazione, ma può avere un ingombro differente tra idle, walk e attack.
+## Shared and per-animation footprints
 
-## Scegliere `frame_size` come scaler
+A shared character cell has the same width and height across every animation. This is useful when the game expects a fixed visual quad or hitbox.
 
-La sezione **frame_size · scaler gioco** controlla esclusivamente `meta.frame_size`.
+A separate animation cell remains stable across every frame of that animation, but idle, walk, and attack may use different footprints. This allows a draggable or touch-controlled sprite to follow its effective visual bounds without changing size on every frame.
 
-- inserire la larghezza in `W`;
-- inserire l’altezza in `H`;
-- attivare **Mantieni proporzione W:H** per aggiornare automaticamente l’altra dimensione;
-- premere **Applica W × H**;
-- premere **Automatico** per usare nuovamente le dimensioni del ritaglio.
+The unit of stability is always the animation, never the individual frame. Sprite Grid Studio calculates the union of all visible pixels in that animation before choosing its crop.
 
-Qualsiasi coppia di interi positivi è valida, anche se più piccola o più grande del ritaglio. La misura scelta viene scritta soltanto in `meta.frame_size`. Non modifica:
+## Using `frame_size` as a scaler
 
-- `frames.*.x` o `frames.*.y`;
-- `frames.*.w` o `frames.*.h`;
-- griglia, bounding box, padding o pivot;
-- PNG e anteprima dell’animazione.
+The **frame_size · game scaler** section controls only `meta.frame_size`.
 
-Questo permette al gioco di interpretare `meta.frame_size` come scaler indipendente.
+- enter the width in `W`;
+- enter the height in `H`;
+- enable **Lock W:H aspect ratio** to update the other dimension automatically;
+- click **Apply W × H**;
+- click **Automatic** to use the crop dimensions again.
 
-Con **Cella comune al personaggio**, quando **Mantieni proporzione W:H** è attivo viene memorizzato il rapporto comune. Per esempio, partendo da `105×180`, inserendo `152` in `H` il programma imposta automaticamente `89` in `W`.
+Any positive integer pair is valid, even when it is smaller or larger than the crop. The selected value is written only to `meta.frame_size`. It does not change:
 
-Con **Cella separata per animazione**, il campo modificato diventa la dimensione guida. Impostando `H=152`, ogni animazione mantiene quell'altezza ma riceve una larghezza calcolata dal proprio ritaglio stabile:
+- `frames.*.x` or `frames.*.y`;
+- `frames.*.w` or `frames.*.h`;
+- the source grid, bounding boxes, padding, or pivot;
+- the PNG file or animation preview.
+
+This lets a game interpret `meta.frame_size` as an independent display scaler.
+
+With **Shared character cell**, the aspect-ratio lock stores one common ratio. Starting from `105×180`, entering `152` in `H` automatically sets `W` to `89`.
+
+With **Separate cell per animation**, the last edited field becomes the driving dimension. Setting `H=152` gives every animation the same target height while calculating its width from that animation's stable crop:
 
 ```text
 idle    70×180  →  59×152
@@ -104,72 +110,72 @@ walk   105×180  →  89×152
 attack 114×180  →  96×152
 ```
 
-La lista mostra `ritaglio → frame_size` per ogni animazione. Se il gioco usa il quad visuale anche per il touch, il suo ingombro seguirà la singola animazione; per l'usabilità è comunque consigliabile applicare nel gioco una tolleranza minima alla hitbox.
+The animation list displays `crop → frame_size` for each item. If the game uses the visual quad as its touch hitbox, the footprint follows the current animation. For accessibility and usability, consider enforcing a minimum touch-target size in the game.
 
-## Preset
+## Presets
 
 ### Lossless
 
-- alpha: `0`;
-- nessun padding;
-- conserva ogni pixel con alpha maggiore di zero.
+- alpha threshold: `0`;
+- no padding;
+- preserves every pixel with alpha greater than zero.
 
-### Come Boss
+### Match Boss
 
-- alpha: `64`;
-- padding superiore: `2`;
-- padding inferiore: `1`.
+- alpha threshold: `64`;
+- top padding: `2`;
+- bottom padding: `1`.
 
-Con `boss_L1_idle.png` questo preset produce esattamente:
+For the original `boss_L1_idle.png`, this preset reproduces:
 
 ```text
-x locale = 89
-y locale = 51
+local x = 89
+local y = 51
 w = 82
 h = 152
 ```
 
-## Privacy dei progetti
+## Project-file privacy
 
-I file di progetto `.sgs.json` possono contenere percorsi assoluti verso sprite locali. Per questo i progetti personali nella cartella `examples` sono esclusi dal repository tramite `.gitignore`. Il codice, i test e la documentazione non richiedono quegli asset.
+`.sgs.json` project files can contain absolute paths to local sprite assets. Personal projects in the `examples` folder are therefore excluded from the repository through `.gitignore`. The application, tests, and documentation do not require those assets.
 
-## Significato degli overlay
+## Overlay colors
 
-- blu: griglia sorgente;
-- ciano: bounding box dei pixel rilevati in ogni frame;
-- ambra: rettangolo uniforme che verrà scritto nel JSON;
-- bianco: cella selezionata;
-- linea ambra nell’anteprima: piano di appoggio del pivot;
-- croce bianca: pivot usato per confrontare le animazioni.
+- blue: source grid;
+- cyan: detected pixel bounds for each frame;
+- amber: stable rectangle written to the JSON;
+- white: selected source cell;
+- amber line in the preview: pivot ground line;
+- white cross: pivot used to compare animations.
 
-## Modalità CLI
+## CLI
 
-Una singola animazione:
+One animation:
 
 ```bash
 python3 -m sprite_grid_studio.cli idle.png \
-  --output-dir ./json-ottimizzati
+  --output-dir ./json-output
 ```
 
-Più animazioni dello stesso personaggio:
+Several animations for one character:
 
 ```bash
 python3 -m sprite_grid_studio.cli idle.png walk.png attack.png \
-  --output-dir ./json-ottimizzati \
+  --output-dir ./json-output \
   --anchor feet
 ```
 
-Preset Boss:
+Match Boss preset:
 
 ```bash
 python3 -m sprite_grid_studio.cli boss_L1_idle.png \
   --json boss_L1_idle.json \
-  --output-dir ./json-ottimizzati \
+  --output-dir ./json-output \
   --preset boss \
   --anchor grid
 ```
 
-Opzioni utili:
+Useful options:
 
 ```text
 --preset lossless|boss|custom
@@ -184,11 +190,11 @@ Opzioni utili:
 --overwrite
 ```
 
-`--frame-size-by-height` e `--frame-size-by-width` attivano automaticamente le celle separate e calcolano un `frame_size` proporzionale diverso per ogni animazione.
+`--frame-size-by-height` and `--frame-size-by-width` automatically enable separate cells and calculate a proportional `frame_size` for each animation.
 
-## Formato di esportazione
+## Export format
 
-Il programma preserva `duration` e gli eventuali campi non riconosciuti di ogni frame. Aggiorna soltanto:
+Sprite Grid Studio preserves `duration` and any unrecognized fields in every frame. It updates only the frame rectangle:
 
 ```json
 {
@@ -199,63 +205,55 @@ Il programma preserva `duration` e gli eventuali campi non riconosciuti di ogni 
 }
 ```
 
-L’opzione manuale `frame_size` non modifica il blocco precedente. Cambia esclusivamente:
+The manual `frame_size` setting does not modify that rectangle. It changes only:
 
 ```json
 {
   "meta": {
-    "image": "nome.png",
+    "image": "name.png",
     "size": { "w": 1280, "h": 1280 },
     "frame_size": { "w": 120, "h": 190 }
   }
 }
 ```
 
-## Sicurezza dei file
+## File safety
 
-- le PNG non vengono mai riscritte;
-- i JSON esportati mantengono il nome dei sorgenti, senza aggiungere suffissi;
-- esportando nella cartella sorgente, la GUI chiede conferma prima di sostituire i JSON esistenti;
-- la scrittura avviene prima su un file temporaneo e poi con sostituzione atomica;
-- la GUI chiede conferma prima di sovrascrivere un output esistente;
-- gli avvisi indicano frame vuoti o contenuto che tocca il bordo della cella sorgente.
+- PNG files are never rewritten;
+- exported JSON files keep the source filename without added suffixes;
+- exporting into a source folder requires confirmation before replacing existing JSON files;
+- every JSON is written to a temporary file before an atomic replacement;
+- the GUI warns before overwriting existing output;
+- warnings identify empty frames or content that touches a source-cell edge.
 
-Se il contenuto tocca il bordo, alcuni pixel potrebbero essere già stati tagliati nella PNG e non possono essere recuperati dal JSON.
+When content touches an edge, the PNG may already be clipping pixels that cannot be recovered from JSON metadata.
 
-## Test
+## Tests
 
-La suite non richiede pytest:
+The test suite does not require pytest:
 
 ```bash
 python3 -m unittest discover -v
 ```
 
-Copre rilevamento trasparente e opaco, deduzione della griglia, gruppi multi-animazione, pivot, celle quadrate, scaler comune e per animazione, esportazione e salvataggio dei progetti.
+The suite covers transparent and opaque detection, grid inference, multi-animation groups, pivots, square cells, shared and per-animation scaling, exports, project persistence, and character switching.
 
-## Struttura
+## Project structure
 
 ```text
 sprite_grid_studio/
-  analysis.py     rilevamento e layout comune
-  exporter.py     generazione e scrittura dei JSON
-  frame_size.py   scaler comune e proporzionale per animazione
-  models.py       rettangoli, griglie e impostazioni
-  project.py      sessioni multi-animazione
-  cli.py          interfaccia da terminale
-  gui.py          applicazione desktop
-tests/            test unitari e di integrazione
-run.py            avvio della GUI
-launch.command    avvio con doppio clic su macOS
+  analysis.py     pixel detection and crop layout
+  cli.py          command-line interface
+  exporter.py     JSON generation and atomic writes
+  frame_size.py   shared and per-animation scaling
+  gui.py          Tkinter interface and animation preview
+  models.py       rectangles, grids, and settings
+  project.py      multi-animation project files
+tests/
 ```
 
-## Risoluzione dei problemi
+## Source-grid correction
 
-`ModuleNotFoundError: No module named 'PIL'`:
+Automatic grid inference uses JSON coordinate strides first and exact PNG division as a fallback. This supports both untouched JSON data and files that already contain trimmed rectangles.
 
-```bash
-python3 -m pip install -r requirements.txt
-```
-
-`No module named tkinter`: installare una distribuzione Python per macOS che includa Tcl/Tk, oppure il relativo pacchetto Tk della propria distribuzione.
-
-Quando la griglia automatica non coincide con quella sorgente, usare i quattro controlli **Colonne**, **Righe**, **Larghezza** e **Altezza**, quindi premere **Applica griglia**.
+If the inferred grid does not match the source sheet, use **Columns**, **Rows**, **Width**, and **Height**, then click **Apply Grid**.

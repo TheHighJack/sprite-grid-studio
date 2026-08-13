@@ -24,7 +24,7 @@ def _ordered_frames(raw_frames: Any) -> list[tuple[str, dict[str, Any]]]:
     if isinstance(raw_frames, list):
         return [(str(index), value) for index, value in enumerate(raw_frames)]
     if not isinstance(raw_frames, dict):
-        raise ValueError("Il JSON deve contenere 'frames' come oggetto o lista.")
+        raise ValueError("The JSON must contain 'frames' as an object or list.")
 
     def sort_key(item: tuple[str, Any]) -> tuple[int, int | str]:
         key = item[0]
@@ -58,7 +58,7 @@ def infer_grid(
     if override is not None:
         return override.validated(image_size, len(ordered_frames))
     if not ordered_frames:
-        raise ValueError("Il JSON non contiene frame.")
+        raise ValueError("The JSON contains no frames.")
 
     frame_values = [value for _, value in ordered_frames]
     xs = [int(value.get("x", 0)) for value in frame_values]
@@ -101,7 +101,7 @@ def infer_grid(
             cell_height = meta_height
 
     if not cell_width or not cell_height:
-        raise ValueError("Impossibile dedurre la griglia; impostare righe e colonne manualmente.")
+        raise ValueError("Unable to infer the grid; set rows and columns manually.")
 
     grid = GridSpec(columns, rows, cell_width, cell_height)
     try:
@@ -175,9 +175,9 @@ def analyze_animation(
         else image_path.with_suffix(".json")
     )
     if not image_path.is_file():
-        raise FileNotFoundError(f"PNG non trovata: {image_path}")
+        raise FileNotFoundError(f"PNG not found: {image_path}")
     if not json_path.is_file():
-        raise FileNotFoundError(f"JSON non trovato: {json_path}")
+        raise FileNotFoundError(f"JSON not found: {json_path}")
 
     with json_path.open("r", encoding="utf-8") as handle:
         raw_json = json.load(handle)
@@ -220,16 +220,16 @@ def analyze_animation(
             )
         )
         if bbox is None:
-            warnings.append(f"Frame {key}: nessun pixel visibile.")
+            warnings.append(f"Frame {key}: no visible pixels.")
             continue
         union = bbox if union is None else union.union(bbox)
         centers.append((bbox.left + bbox.right) / 2)
         bottoms.append(float(bbox.bottom))
         if bbox.left == 0 or bbox.top == 0 or bbox.right == grid.cell_width or bbox.bottom == grid.cell_height:
-            warnings.append(f"Frame {key}: il contenuto tocca il bordo della cella sorgente.")
+            warnings.append(f"Frame {key}: content touches the edge of the source cell.")
 
     if union is None:
-        raise ValueError("Nessun contenuto visibile trovato nei frame.")
+        raise ValueError("No visible content found in the frames.")
 
     # The median content centre and ground line make a useful automatic foot pivot.
     pivot = (_median_int(centers), _median_int(bottoms))
@@ -255,8 +255,8 @@ def _expand_to_size(
 ) -> Rect:
     if target_width < rect.width or target_height < rect.height:
         raise ValueError(
-            f"Il frame_size richiesto {target_width}×{target_height} è troppo piccolo; "
-            f"il minimo senza tagli è {rect.width}×{rect.height}."
+            f"The requested frame_size {target_width}×{target_height} is too small; "
+            f"the minimum size without clipping is {rect.width}×{rect.height}."
         )
     extra_x = target_width - rect.width
     extra_y = target_height - rect.height
@@ -300,7 +300,7 @@ def _allocate_extra(extra: int, first_capacity: int, second_capacity: int, desir
     maximum_first = min(extra, first_capacity)
     if minimum_first > maximum_first:
         raise ValueError(
-            "Il frame_size scelto non entra nella griglia mantenendo uguale la posizione del pivot."
+            "The selected frame_size does not fit the grid while preserving the pivot position."
         )
     first = min(max(desired_first, minimum_first), maximum_first)
     return first, extra - first
@@ -324,7 +324,7 @@ def _expand_group_relative(
     )
     if min(left_capacity, right_capacity, top_capacity, bottom_capacity) < 0:
         raise ValueError(
-            "Non esiste un rettangolo comune che contenga tutti i frame mantenendo il pivot."
+            "No shared rectangle can contain every frame while preserving the pivot."
         )
 
     extra_x = target_width - rect.width
@@ -352,7 +352,7 @@ def _expand_group_relative(
 def _fit_inside(rect: Rect, grid: GridSpec) -> tuple[Rect, str | None]:
     if rect.width > grid.cell_width or rect.height > grid.cell_height:
         raise ValueError(
-            f"Il rettangolo {rect.width}×{rect.height} supera la cella sorgente "
+            f"The {rect.width}×{rect.height} rectangle exceeds the source cell "
             f"{grid.cell_width}×{grid.cell_height}."
         )
     dx = 0
@@ -368,7 +368,7 @@ def _fit_inside(rect: Rect, grid: GridSpec) -> tuple[Rect, str | None]:
     fitted = rect.translated(dx, dy)
     warning = None
     if dx or dy:
-        warning = f"Rettangolo spostato di ({dx}, {dy}) per rientrare nella cella sorgente."
+        warning = f"Rectangle shifted by ({dx}, {dy}) to fit inside the source cell."
     return fitted, warning
 
 
@@ -378,7 +378,7 @@ def compute_layout(
 ) -> LayoutResult:
     settings = (settings or AnalysisSettings()).validated()
     if not analyses:
-        raise ValueError("Aggiungere almeno un'animazione.")
+        raise ValueError("Add at least one animation.")
 
     rects: dict[str, Rect] = {}
     pivots = {analysis.identity: analysis.pivot for analysis in analyses}

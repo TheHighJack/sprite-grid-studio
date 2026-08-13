@@ -6,14 +6,14 @@ from .models import AnimationAnalysis, LayoutResult, Rect
 def proportional_frame_size(rect: Rect, driver: str, target: int) -> tuple[int, int]:
     """Scale a crop proportionally using width or height as the fixed dimension."""
     if target <= 0:
-        raise ValueError("La dimensione guida deve essere maggiore di zero.")
+        raise ValueError("The driving dimension must be greater than zero.")
     if rect.width <= 0 or rect.height <= 0:
-        raise ValueError("Il ritaglio deve avere dimensioni maggiori di zero.")
+        raise ValueError("The crop dimensions must be greater than zero.")
     if driver == "width":
         return target, max(1, round(target * rect.height / rect.width))
     if driver == "height":
         return max(1, round(target * rect.width / rect.height)), target
-    raise ValueError("La dimensione guida deve essere 'width' oppure 'height'.")
+    raise ValueError("The driving dimension must be 'width' or 'height'.")
 
 
 def resolve_frame_sizes(

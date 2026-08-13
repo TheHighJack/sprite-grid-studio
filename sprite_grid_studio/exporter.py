@@ -84,7 +84,7 @@ def export_animation(
         else default_output_path(analysis).resolve()
     )
     if destination_path.exists() and not overwrite:
-        raise FileExistsError(f"Il file esiste già: {destination_path}")
+        raise FileExistsError(f"File already exists: {destination_path}")
     payload = build_output_json(
         analysis,
         layout.rect_for(analysis),
@@ -108,7 +108,7 @@ def export_all(
     existing = [path for path in destinations if path.exists()]
     if existing and not overwrite:
         joined = "\n".join(str(path) for path in existing)
-        raise FileExistsError(f"Esistono già questi file:\n{joined}")
+        raise FileExistsError(f"These files already exist:\n{joined}")
     return [
         export_animation(
             analysis,

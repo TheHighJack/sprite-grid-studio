@@ -33,12 +33,12 @@ COLORS = {
 def proportional_partner(value: int, ratio: float, changed_dimension: str) -> int:
     """Return the linked integer dimension for a width/height aspect ratio."""
     if value <= 0 or ratio <= 0:
-        raise ValueError("Valore e proporzione devono essere maggiori di zero.")
+        raise ValueError("Value and aspect ratio must be greater than zero.")
     if changed_dimension == "width":
         return max(1, round(value / ratio))
     if changed_dimension == "height":
         return max(1, round(value * ratio))
-    raise ValueError("La dimensione modificata deve essere 'width' oppure 'height'.")
+    raise ValueError("The changed dimension must be 'width' or 'height'.")
 
 
 def export_initial_directory(json_paths: list[Path], current_index: int) -> Path | None:
@@ -53,7 +53,7 @@ def discover_animation_pairs(directory: Path) -> tuple[list[tuple[Path, Path]], 
     """Find direct PNG/JSON sibling pairs in a character directory."""
     folder = directory.expanduser().resolve()
     if not folder.is_dir():
-        raise ValueError(f"La cartella non esiste: {folder}")
+        raise ValueError(f"Folder does not exist: {folder}")
     files = sorted(
         (path for path in folder.iterdir() if path.is_file()),
         key=lambda path: path.name.casefold(),
@@ -175,7 +175,7 @@ class StudioApp(tk.Tk):
         self.frame_size_width_var = tk.StringVar(value="1")
         self.frame_size_height_var = tk.StringVar(value="1")
         self.frame_size_lock_var = tk.BooleanVar(value=False)
-        self.status_var = tk.StringVar(value="Aggiungi una o più animazioni dello stesso personaggio.")
+        self.status_var = tk.StringVar(value="Add one or more animations for the same character.")
 
         self._configure_styles()
         self._build_interface()
@@ -305,7 +305,7 @@ class StudioApp(tk.Tk):
         ).pack(anchor="w")
         tk.Label(
             title_box,
-            text="Ritagli stabili. Pivot leggibili. Animazioni senza scatti.",
+            text="Stable crops. Clear pivots. Seamless animation.",
             bg=COLORS["ink"],
             fg=COLORS["muted"],
             font=("Avenir Next", 10),
@@ -313,9 +313,9 @@ class StudioApp(tk.Tk):
 
         actions = tk.Frame(header, bg=COLORS["ink"])
         actions.pack(side="right")
-        self._button(actions, "Apri progetto", self.open_project, compact=True).pack(side="left", padx=4)
-        self._button(actions, "Salva progetto", self.save_project_dialog, compact=True).pack(side="left", padx=4)
-        self._button(actions, "Esporta JSON", self.export_dialog, accent=True).pack(side="left", padx=(8, 0))
+        self._button(actions, "Open Project", self.open_project, compact=True).pack(side="left", padx=4)
+        self._button(actions, "Save Project", self.save_project_dialog, compact=True).pack(side="left", padx=4)
+        self._button(actions, "Export JSON", self.export_dialog, accent=True).pack(side="left", padx=(8, 0))
 
         main = tk.PanedWindow(
             self,
@@ -353,8 +353,8 @@ class StudioApp(tk.Tk):
     def _build_library(self, parent: tk.Frame) -> None:
         section = self._section(
             parent,
-            "Animazioni",
-            "Carica idle, walk, attack e le altre azioni dello stesso personaggio.",
+            "Animations",
+            "Load idle, walk, attack, and the other actions for the same character.",
         )
         section.pack(fill="x")
         controls = tk.Frame(section, bg=COLORS["panel"])
@@ -362,20 +362,20 @@ class StudioApp(tk.Tk):
         self._button(controls, "+ PNG", self.add_images_dialog, accent=True, compact=True).pack(
             side="left", fill="x", expand=True, padx=(0, 4)
         )
-        self._button(controls, "Rimuovi", self.remove_selected, compact=True).pack(
+        self._button(controls, "Remove", self.remove_selected, compact=True).pack(
             side="left", fill="x", expand=True, padx=(4, 0)
         )
         folder_controls = tk.Frame(section, bg=COLORS["panel"])
         folder_controls.pack(fill="x", pady=(8, 0))
         self._button(
             folder_controls,
-            "Apri cartella…",
+            "Open Folder…",
             self.add_folder_dialog,
             compact=True,
         ).pack(fill="x", pady=(0, 5))
         self._button(
             folder_controls,
-            "Cambia personaggio…",
+            "Change Character…",
             self.change_character_dialog,
             warning=True,
             compact=True,
@@ -396,12 +396,12 @@ class StudioApp(tk.Tk):
         self.animation_list.pack(fill="both", expand=True, padx=12, pady=(4, 12))
         self.animation_list.bind("<<ListboxSelect>>", self._on_animation_selected)
 
-        legend = self._section(parent, "Segni sul foglio")
+        legend = self._section(parent, "Sheet overlays")
         legend.pack(fill="x", side="bottom")
         for color, text in [
-            (COLORS["line"], "griglia sorgente"),
-            (COLORS["cyan"], "pixel rilevati"),
-            (COLORS["amber"], "cella esportata"),
+            (COLORS["line"], "source grid"),
+            (COLORS["cyan"], "detected pixels"),
+            (COLORS["amber"], "exported cell"),
         ]:
             row = tk.Frame(legend, bg=COLORS["panel"])
             row.pack(fill="x", pady=2)
@@ -419,7 +419,7 @@ class StudioApp(tk.Tk):
         bar.pack(fill="x")
         self.sheet_title = tk.Label(
             bar,
-            text="NESSUN FOGLIO",
+            text="NO SHEET",
             bg=COLORS["ink"],
             fg=COLORS["text"],
             font=("Menlo", 10, "bold"),
@@ -461,16 +461,16 @@ class StudioApp(tk.Tk):
         self._button(row, "Lossless", lambda: self.apply_preset("lossless"), compact=True).pack(
             side="left", fill="x", expand=True, padx=(0, 4)
         )
-        self._button(row, "Come Boss", lambda: self.apply_preset("boss"), compact=True).pack(
+        self._button(row, "Match Boss", lambda: self.apply_preset("boss"), compact=True).pack(
             side="left", fill="x", expand=True, padx=(4, 0)
         )
 
-        detect = self._section(body, "Rilevamento", "La soglia ignora soltanto i pixel più trasparenti.")
+        detect = self._section(body, "Detection", "The threshold ignores only the most transparent pixels.")
         detect.pack(fill="x")
         self._labeled_scale(detect, "Alpha", self.alpha_var, 0, 254)
-        self._labeled_scale(detect, "Sfondo", self.bg_tolerance_var, 0, 128)
+        self._labeled_scale(detect, "Background", self.bg_tolerance_var, 0, 128)
 
-        padding = self._section(body, "Margine", "Pixel aggiunti alla cella comune finale.")
+        padding = self._section(body, "Padding", "Pixels added around the final cell.")
         padding.pack(fill="x")
         grid = tk.Frame(padding, bg=COLORS["panel"])
         grid.pack(fill="x")
@@ -497,13 +497,13 @@ class StudioApp(tk.Tk):
 
         output = self._section(
             body,
-            "frame_size · scaler gioco",
-            "Modifica meta.frame_size. Con celle separate, ogni animazione mantiene il proprio rapporto.",
+            "frame_size · game scaler",
+            "Edits meta.frame_size. With separate cells, each animation keeps its own aspect ratio.",
         )
         output.pack(fill="x")
         self.frame_size_mode_label = tk.Label(
             output,
-            text="AUTOMATICO",
+            text="AUTOMATIC",
             bg=COLORS["panel"],
             fg=COLORS["cyan"],
             font=("Menlo", 9, "bold"),
@@ -512,7 +512,7 @@ class StudioApp(tk.Tk):
         self.frame_size_mode_label.pack(fill="x", pady=(0, 5))
         ttk.Checkbutton(
             output,
-            text="Mantieni proporzione W:H",
+            text="Lock W:H aspect ratio",
             variable=self.frame_size_lock_var,
             command=self._on_frame_size_ratio_toggle,
             style="Studio.TCheckbutton",
@@ -530,27 +530,27 @@ class StudioApp(tk.Tk):
         output_actions.pack(fill="x", pady=(8, 0))
         self._button(
             output_actions,
-            "Applica W × H",
+            "Apply W × H",
             self.apply_frame_size,
             accent=True,
             compact=True,
         ).pack(side="left", fill="x", expand=True, padx=(0, 4))
         self._button(
             output_actions,
-            "Automatico",
+            "Automatic",
             self.use_automatic_frame_size,
             compact=True,
         ).pack(side="left", fill="x", expand=True, padx=(4, 0))
 
         group = self._section(
             body,
-            "Ritaglio e ingombro",
-            "Scegli una cella unica oppure una cella stabile ma distinta per ogni animazione.",
+            "Crop and footprint",
+            "Choose one shared cell or a stable cell sized independently for each animation.",
         )
         group.pack(fill="x")
         ttk.Radiobutton(
             group,
-            text="Cella comune al personaggio",
+            text="Shared character cell",
             variable=self.group_var,
             value=True,
             command=self._on_group_mode_changed,
@@ -558,7 +558,7 @@ class StudioApp(tk.Tk):
         ).pack(anchor="w", pady=2)
         ttk.Radiobutton(
             group,
-            text="Cella separata per animazione",
+            text="Separate cell per animation",
             variable=self.group_var,
             value=False,
             command=self._on_group_mode_changed,
@@ -566,41 +566,41 @@ class StudioApp(tk.Tk):
         ).pack(anchor="w", pady=2)
         ttk.Radiobutton(
             group,
-            text="Pivot dei piedi",
+            text="Feet pivot",
             variable=self.anchor_var,
             value="feet",
             style="Studio.TRadiobutton",
         ).pack(anchor="w", pady=2)
         ttk.Radiobutton(
             group,
-            text="Coordinate della griglia",
+            text="Grid coordinates",
             variable=self.anchor_var,
             value="grid",
             style="Studio.TRadiobutton",
         ).pack(anchor="w", pady=2)
         ttk.Checkbutton(
             group,
-            text="Forza cella quadrata",
+            text="Force square cell",
             variable=self.square_var,
             style="Studio.TCheckbutton",
         ).pack(anchor="w", pady=2)
 
-        source = self._section(body, "Griglia sorgente", "Correggi i valori dedotti per il foglio selezionato.")
+        source = self._section(body, "Source grid", "Correct the inferred values for the selected sheet.")
         source.pack(fill="x")
-        self._two_column_spin(source, "Colonne", self.grid_columns_var, "Righe", self.grid_rows_var, 1, 999)
-        self._two_column_spin(source, "Larghezza", self.grid_width_var, "Altezza", self.grid_height_var, 1, 4096)
-        self._button(source, "Applica griglia", self.apply_grid_override, compact=True).pack(fill="x", pady=(8, 0))
+        self._two_column_spin(source, "Columns", self.grid_columns_var, "Rows", self.grid_rows_var, 1, 999)
+        self._two_column_spin(source, "Width", self.grid_width_var, "Height", self.grid_height_var, 1, 4096)
+        self._button(source, "Apply Grid", self.apply_grid_override, compact=True).pack(fill="x", pady=(8, 0))
 
-        pivot = self._section(body, "Pivot selezionato", "Regola manualmente il punto di appoggio se i piedi non coincidono.")
+        pivot = self._section(body, "Selected pivot", "Adjust the anchor manually if the feet do not line up.")
         pivot.pack(fill="x")
         self._two_column_spin(pivot, "X", self.pivot_x_var, "Y", self.pivot_y_var, -4096, 4096)
-        self._button(pivot, "Applica pivot", self.apply_pivot_override, compact=True).pack(fill="x", pady=(8, 0))
+        self._button(pivot, "Apply Pivot", self.apply_pivot_override, compact=True).pack(fill="x", pady=(8, 0))
 
-        warnings = self._section(body, "Controllo")
+        warnings = self._section(body, "Validation")
         warnings.pack(fill="x")
         self.warning_label = tk.Label(
             warnings,
-            text="Nessun avviso.",
+            text="No warnings.",
             bg=COLORS["panel"],
             fg=COLORS["muted"],
             justify="left",
@@ -658,14 +658,14 @@ class StudioApp(tk.Tk):
         controls.pack_propagate(False)
         tk.Label(
             controls,
-            text="PROVA MOVIMENTO",
+            text="ANIMATION PREVIEW",
             bg=COLORS["panel_alt"],
             fg=COLORS["amber"],
             font=("Menlo", 9, "bold"),
         ).pack(anchor="w")
         self.preview_name = tk.Label(
             controls,
-            text="Nessuna animazione",
+            text="No animation",
             bg=COLORS["panel_alt"],
             fg=COLORS["text"],
             font=("Avenir Next Condensed", 15, "bold"),
@@ -675,11 +675,11 @@ class StudioApp(tk.Tk):
         self.preview_name.pack(anchor="w", pady=(5, 8))
         row = tk.Frame(controls, bg=COLORS["panel_alt"])
         row.pack(fill="x")
-        self.play_button = self._button(row, "▶ Riproduci", self.toggle_preview, accent=True, compact=True)
+        self.play_button = self._button(row, "▶ Play", self.toggle_preview, accent=True, compact=True)
         self.play_button.pack(side="left")
         ttk.Checkbutton(
             row,
-            text="Tutte",
+            text="All",
             variable=self.preview_all_var,
             style="Studio.TCheckbutton",
         ).pack(side="left", padx=10)
@@ -789,14 +789,14 @@ class StudioApp(tk.Tk):
             self.pad_top_var.set(2)
             self.pad_right_var.set(0)
             self.pad_bottom_var.set(1)
-            self.status_var.set("Preset Come Boss: alpha 64, margine superiore 2, inferiore 1.")
+            self.status_var.set("Match Boss preset: alpha 64, top padding 2, bottom padding 1.")
         else:
             self.alpha_var.set(0)
             self.pad_left_var.set(0)
             self.pad_top_var.set(0)
             self.pad_right_var.set(0)
             self.pad_bottom_var.set(0)
-            self.status_var.set("Preset Lossless: conserva ogni pixel con alpha maggiore di zero.")
+            self.status_var.set("Lossless preset: keep every pixel with alpha greater than zero.")
 
     def _load_initial(self, paths: list[str]) -> None:
         project_files = [path for path in paths if Path(path).suffix.lower() == ".json" and path.endswith(".sgs.json")]
@@ -814,7 +814,7 @@ class StudioApp(tk.Tk):
 
     def add_images_dialog(self) -> None:
         options: dict[str, Any] = {
-            "title": "Aggiungi spritesheet da qualsiasi cartella",
+            "title": "Add spritesheets from any folder",
             "filetypes": [("Spritesheet PNG", "*.png")],
         }
         initial_directory = self._browser_initial_directory()
@@ -843,17 +843,17 @@ class StudioApp(tk.Tk):
         try:
             pairs, missing_json = discover_animation_pairs(folder)
         except (OSError, ValueError) as error:
-            messagebox.showerror("Cartella non leggibile", str(error), parent=self)
+            messagebox.showerror("Unreadable folder", str(error), parent=self)
             return None
         if not pairs:
             detail = ""
             if missing_json:
-                detail = "\n\nPNG senza JSON corrispondente:\n" + "\n".join(
+                detail = "\n\nPNG files without matching JSON:\n" + "\n".join(
                     path.name for path in missing_json[:12]
                 )
             messagebox.showwarning(
-                "Nessuna animazione valida",
-                "La cartella deve contenere almeno una coppia con lo stesso nome: file.png + file.json."
+                "No valid animations",
+                "The folder must contain at least one matching pair: file.png + file.json."
                 + detail,
                 parent=self,
             )
@@ -861,7 +861,7 @@ class StudioApp(tk.Tk):
         return pairs, missing_json
 
     def add_folder_dialog(self) -> None:
-        folder = self._choose_character_folder("Aggiungi tutte le animazioni della cartella")
+        folder = self._choose_character_folder("Add every animation in this folder")
         if folder is None:
             return
         discovered = self._pairs_from_folder(folder)
@@ -869,14 +869,14 @@ class StudioApp(tk.Tk):
             return
         pairs, missing_json = discovered
         added = self._add_pairs(pairs)
-        skipped = f" · {len(missing_json)} PNG senza JSON saltate" if missing_json else ""
+        skipped = f" · {len(missing_json)} PNG files without JSON skipped" if missing_json else ""
         if added:
-            self.status_var.set(f"{added} animazioni aggiunte da {folder.name}{skipped}.")
+            self.status_var.set(f"Added {added} animations from {folder.name}{skipped}.")
         else:
-            self.status_var.set(f"Nessuna nuova animazione in {folder.name}{skipped}.")
+            self.status_var.set(f"No new animations found in {folder.name}{skipped}.")
 
     def change_character_dialog(self) -> None:
-        folder = self._choose_character_folder("Scegli la cartella del nuovo personaggio")
+        folder = self._choose_character_folder("Choose the new character folder")
         if folder is None:
             return
         discovered = self._pairs_from_folder(folder)
@@ -905,10 +905,10 @@ class StudioApp(tk.Tk):
             self._frame_size_ratio = previous_frame_size_ratio
             return
         self._select_animation(0)
-        skipped = f" · {len(missing_json)} PNG senza JSON saltate" if missing_json else ""
+        skipped = f" · {len(missing_json)} PNG files without JSON skipped" if missing_json else ""
         self.status_var.set(
-            f"Personaggio cambiato: {len(pairs)} animazioni da {folder.name}{skipped} "
-            "· frame_size automatico ricalcolato."
+            f"Character changed: {len(pairs)} animations from {folder.name}{skipped} "
+            "· automatic frame_size recalculated."
         )
 
     def add_images(self, paths: list[Path]) -> None:
@@ -923,7 +923,7 @@ class StudioApp(tk.Tk):
             json_path = image_path.with_suffix(".json")
             if not json_path.is_file():
                 chosen = filedialog.askopenfilename(
-                    title=f"Scegli il JSON per {image_path.name}",
+                    title=f"Choose the JSON for {image_path.name}",
                     initialdir=image_path.parent,
                     filetypes=[("JSON", "*.json")],
                 )
@@ -984,7 +984,7 @@ class StudioApp(tk.Tk):
         old_index = self.current_index if preserve_selection else 0
         try:
             settings = self.settings()
-            self.status_var.set(f"Analisi di {len(pairs)} animazioni…")
+            self.status_var.set(f"Analyzing {len(pairs)} animations…")
             self.update_idletasks()
             analyses = []
             for image_path, json_path in pairs:
@@ -1009,12 +1009,12 @@ class StudioApp(tk.Tk):
             )
             self._refresh_all()
             self.status_var.set(
-                f"{len(analyses)} animazioni · {sum(len(item.frames) for item in analyses)} frame analizzati."
+                f"{len(analyses)} animations · {sum(len(item.frames) for item in analyses)} frames analyzed."
             )
             return True
         except (OSError, ValueError, tk.TclError) as error:
-            messagebox.showerror("Analisi non riuscita", str(error), parent=self)
-            self.status_var.set(f"Errore: {error}")
+            messagebox.showerror("Analysis failed", str(error), parent=self)
+            self.status_var.set(f"Error: {error}")
             return False
 
     def _refresh_all(self) -> None:
@@ -1041,7 +1041,7 @@ class StudioApp(tk.Tk):
             self.animation_list.activate(self.current_index)
             self._sync_selected_controls()
         else:
-            self.sheet_title.configure(text="NESSUN FOGLIO")
+            self.sheet_title.configure(text="NO SHEET")
             self.sheet_metrics.configure(text="")
         self.render_sheet()
         self.render_preview()
@@ -1092,7 +1092,7 @@ class StudioApp(tk.Tk):
                 int(self.grid_height_var.get()),
             ).validated(analysis.image.size, len(analysis.frames))
         except (ValueError, tk.TclError) as error:
-            messagebox.showerror("Griglia non valida", str(error), parent=self)
+            messagebox.showerror("Invalid grid", str(error), parent=self)
             return
         self.grid_overrides[analysis.identity] = override
         self.reanalyze_all()
@@ -1104,13 +1104,13 @@ class StudioApp(tk.Tk):
         try:
             pivot = (int(self.pivot_x_var.get()), int(self.pivot_y_var.get()))
         except tk.TclError as error:
-            messagebox.showerror("Pivot non valido", str(error), parent=self)
+            messagebox.showerror("Invalid pivot", str(error), parent=self)
             return
         self.pivot_overrides[analysis.identity] = pivot
         analysis.pivot = pivot
         self.layout = compute_layout(self.analyses, self.settings())
         self._refresh_all()
-        self.status_var.set(f"Pivot di {analysis.name} impostato a {pivot}.")
+        self.status_var.set(f"Pivot for {analysis.name} set to {pivot}.")
 
     def _set_frame_size_fields(self, width: int, height: int) -> None:
         self._updating_frame_size_fields = True
@@ -1147,7 +1147,7 @@ class StudioApp(tk.Tk):
             self._frame_size_ratio = None
             self.frame_size_target = None
             self._refresh_all()
-            self.status_var.set("Proporzione frame_size libera.")
+            self.status_var.set("frame_size aspect ratio unlocked.")
             return
         if not self.group_var.get():
             self.frame_size_width = None
@@ -1155,16 +1155,16 @@ class StudioApp(tk.Tk):
             self.frame_size_target = None
         if not self._capture_frame_size_ratio():
             self.frame_size_lock_var.set(False)
-            self.status_var.set("Inserire W e H validi prima di bloccare la proporzione.")
+            self.status_var.set("Enter valid W and H values before locking the aspect ratio.")
             return
         if self.group_var.get():
             self.status_var.set(
-                f"Proporzione frame_size bloccata a "
+                f"frame_size aspect ratio locked to "
                 f"{self.frame_size_width_var.get()}:{self.frame_size_height_var.get()}."
             )
         else:
             self.status_var.set(
-                "Proporzione per animazione attiva; modifica W oppure H come dimensione guida."
+                "Per-animation aspect ratio enabled; edit W or H to choose the driving dimension."
             )
         self._refresh_all()
 
@@ -1206,9 +1206,9 @@ class StudioApp(tk.Tk):
             width = int(self.frame_size_width_var.get())
             height = int(self.frame_size_height_var.get())
             if width <= 0 or height <= 0:
-                raise ValueError("Il frame_size deve essere maggiore di zero.")
+                raise ValueError("frame_size values must be greater than zero.")
         except (ValueError, tk.TclError) as error:
-            messagebox.showerror("frame_size non valido", str(error), parent=self)
+            messagebox.showerror("Invalid frame_size", str(error), parent=self)
             return
         self.frame_size_width = width
         self.frame_size_height = height
@@ -1220,15 +1220,15 @@ class StudioApp(tk.Tk):
             self._refresh_all()
             dimension_label = "W" if self.frame_size_driver == "width" else "H"
             self.status_var.set(
-                f"Scaler per animazione: {dimension_label} guida "
-                f"{self.frame_size_target}; rapporti ricalcolati su {len(self.analyses)} animazioni."
+                f"Per-animation scaler: driving {dimension_label} "
+                f"{self.frame_size_target}; aspect ratios recalculated for {len(self.analyses)} animations."
             )
             return
         if self.frame_size_lock_var.get() and self._frame_size_ratio is None:
             self._capture_frame_size_ratio()
         self._refresh_all()
         self.status_var.set(
-            f"meta.frame_size impostato a {width}×{height}; ritagli e pivot invariati."
+            f"meta.frame_size set to {width}×{height}; crops and pivots unchanged."
         )
 
     def use_automatic_frame_size(self) -> None:
@@ -1238,11 +1238,11 @@ class StudioApp(tk.Tk):
         if not self.analyses:
             return
         self._refresh_all()
-        self.status_var.set("meta.frame_size automatico ripristinato; usa la misura del ritaglio.")
+        self.status_var.set("Automatic meta.frame_size restored; it now follows the crop size.")
 
     def _sync_frame_size_controls(self) -> None:
         if not self.analyses or not self.layout:
-            self.frame_size_mode_label.configure(text="AUTOMATICO", fg=COLORS["cyan"])
+            self.frame_size_mode_label.configure(text="AUTOMATIC", fg=COLORS["cyan"])
             return
         selected_index = self.current_index if 0 <= self.current_index < len(self.analyses) else 0
         analysis = self.analyses[selected_index]
@@ -1251,7 +1251,7 @@ class StudioApp(tk.Tk):
             self._frame_size_ratio = crop.width / crop.height
             if self.frame_size_target is None:
                 frame_size = (crop.width, crop.height)
-                label = f"AUTO PER ANIMAZIONE · {analysis.name} {crop.width}×{crop.height}"
+                label = f"AUTO PER ANIMATION · {analysis.name} {crop.width}×{crop.height}"
                 color = COLORS["cyan"]
             else:
                 frame_size = proportional_frame_size(
@@ -1261,8 +1261,8 @@ class StudioApp(tk.Tk):
                 )
                 dimension_label = "W" if self.frame_size_driver == "width" else "H"
                 label = (
-                    f"PER ANIMAZIONE · {dimension_label} {self.frame_size_target} · "
-                    f"corrente {frame_size[0]}×{frame_size[1]}"
+                    f"PER ANIMATION · {dimension_label} {self.frame_size_target} · "
+                    f"current {frame_size[0]}×{frame_size[1]}"
                 )
                 color = COLORS["amber"]
             self._set_frame_size_fields(*frame_size)
@@ -1273,14 +1273,14 @@ class StudioApp(tk.Tk):
             if self.frame_size_lock_var.get():
                 self._capture_frame_size_ratio()
             self.frame_size_mode_label.configure(
-                text=f"AUTO · segue ritaglio {crop.width}×{crop.height}",
+                text=f"AUTO · follows crop {crop.width}×{crop.height}",
                 fg=COLORS["cyan"],
             )
         else:
             self.frame_size_mode_label.configure(
                 text=(
                     f"SCALER {self.frame_size_width}×{self.frame_size_height} "
-                    f"· ritaglio invariato {crop.width}×{crop.height}"
+                    f"· crop unchanged {crop.width}×{crop.height}"
                 ),
                 fg=COLORS["amber"],
             )
@@ -1311,10 +1311,10 @@ class StudioApp(tk.Tk):
         if not self.group_var.get():
             self.frame_size_lock_var.set(True)
             self.status_var.set(
-                "Cella separata: ogni animazione avrà rapporto, scaler e ingombro propri."
+                "Separate cells: each animation has its own aspect ratio, scaler, and footprint."
             )
         else:
-            self.status_var.set("Cella comune: tutte le animazioni useranno lo stesso ingombro.")
+            self.status_var.set("Shared cell: every animation uses the same footprint.")
 
     def _schedule_render(self, _event: tk.Event[Any] | None = None) -> None:
         if self._resize_job:
@@ -1339,7 +1339,7 @@ class StudioApp(tk.Tk):
             canvas.create_text(
                 max(1, canvas.winfo_width()) // 2,
                 max(1, canvas.winfo_height()) // 2,
-                text="Trascina qui il tuo primo foglio\no usa + PNG",
+                text="Drop your first sheet here\nor use + PNG",
                 fill=COLORS["muted"],
                 font=("Avenir Next", 14),
                 justify="center",
@@ -1403,7 +1403,7 @@ class StudioApp(tk.Tk):
         )
         self.sheet_title.configure(text=analysis.name.upper())
         self.sheet_metrics.configure(
-            text=f"{analysis.grid.columns}×{analysis.grid.rows}  ·  sorgente {analysis.grid.cell_width}×{analysis.grid.cell_height}  ·  ritaglio {rect.width}×{rect.height}"
+            text=f"{analysis.grid.columns}×{analysis.grid.rows}  ·  source {analysis.grid.cell_width}×{analysis.grid.cell_height}  ·  crop {rect.width}×{rect.height}"
         )
 
     def _select_frame_from_canvas(self, event: tk.Event[Any]) -> None:
@@ -1430,7 +1430,7 @@ class StudioApp(tk.Tk):
             canvas.create_text(
                 max(1, canvas.winfo_width()) // 2,
                 max(1, canvas.winfo_height()) // 2,
-                text="L'anteprima unificata apparirà qui",
+                text="The combined preview will appear here",
                 fill=COLORS["muted"],
                 font=("Avenir Next", 12),
             )
@@ -1462,7 +1462,7 @@ class StudioApp(tk.Tk):
 
     def toggle_preview(self) -> None:
         self.preview_running = not self.preview_running
-        self.play_button.configure(text="■ Ferma" if self.preview_running else "▶ Riproduci")
+        self.play_button.configure(text="■ Stop" if self.preview_running else "▶ Play")
         if self.preview_running:
             self._schedule_preview_tick()
         elif self._preview_job:
@@ -1493,7 +1493,7 @@ class StudioApp(tk.Tk):
 
     def _update_warnings(self) -> None:
         if self.current_index < 0 or not self.analyses:
-            self.warning_label.configure(text="Nessun avviso.", fg=COLORS["muted"])
+            self.warning_label.configure(text="No warnings.", fg=COLORS["muted"])
             return
         analysis = self.analyses[self.current_index]
         warnings = list(analysis.warnings)
@@ -1502,15 +1502,15 @@ class StudioApp(tk.Tk):
         if warnings:
             self.warning_label.configure(text="\n".join(f"• {item}" for item in warnings[:6]), fg=COLORS["danger"])
         else:
-            self.warning_label.configure(text="Nessun taglio o frame vuoto rilevato.", fg=COLORS["cyan"])
+            self.warning_label.configure(text="No clipping or empty frames detected.", fg=COLORS["cyan"])
 
     def export_dialog(self) -> None:
         if not self.analyses or not self.layout:
-            messagebox.showinfo("Niente da esportare", "Aggiungere almeno un'animazione.", parent=self)
+            messagebox.showinfo("Nothing to export", "Add at least one animation.", parent=self)
             return
         initial_directory = self._browser_initial_directory()
         directory = filedialog.askdirectory(
-            title="Scegli la cartella per i JSON esportati",
+            title="Choose a folder for the exported JSON files",
             initialdir=str(initial_directory) if initial_directory else None,
             mustexist=False,
         )
@@ -1528,8 +1528,8 @@ class StudioApp(tk.Tk):
             )
         except FileExistsError as error:
             overwrite = messagebox.askyesno(
-                "File già presenti",
-                f"{error}\n\nSovrascrivere i JSON esportati?",
+                "Files already exist",
+                f"{error}\n\nOverwrite the exported JSON files?",
                 parent=self,
             )
             if not overwrite:
@@ -1542,12 +1542,12 @@ class StudioApp(tk.Tk):
                 frame_sizes=frame_sizes,
             )
         except OSError as error:
-            messagebox.showerror("Esportazione non riuscita", str(error), parent=self)
+            messagebox.showerror("Export failed", str(error), parent=self)
             return
-        self.status_var.set(f"Esportati {len(paths)} JSON in {directory}")
+        self.status_var.set(f"Exported {len(paths)} JSON files to {directory}")
         messagebox.showinfo(
-            "Esportazione completata",
-            "Creati:\n" + "\n".join(path.name for path in paths),
+            "Export complete",
+            "Created:\n" + "\n".join(path.name for path in paths),
             parent=self,
         )
 
@@ -1568,13 +1568,13 @@ class StudioApp(tk.Tk):
 
     def save_project_dialog(self) -> None:
         if not self.analyses:
-            messagebox.showinfo("Niente da salvare", "Aggiungere almeno un'animazione.", parent=self)
+            messagebox.showinfo("Nothing to save", "Add at least one animation.", parent=self)
             return
         options: dict[str, Any] = {
-            "title": "Salva progetto",
-            "initialfile": "progetto.sgs.json",
+            "title": "Save Project",
+            "initialfile": "project.sgs.json",
             "defaultextension": ".json",
-            "filetypes": [("Progetto Sprite Grid Studio", "*.json")],
+            "filetypes": [("Sprite Grid Studio Project", "*.json")],
         }
         initial_directory = self._browser_initial_directory()
         if initial_directory:
@@ -1596,15 +1596,15 @@ class StudioApp(tk.Tk):
                 animation_options=self._project_options(),
             )
         except (OSError, ValueError, tk.TclError) as error:
-            messagebox.showerror("Salvataggio non riuscito", str(error), parent=self)
+            messagebox.showerror("Save failed", str(error), parent=self)
             return
         self._last_browser_directory = saved.parent
-        self.status_var.set(f"Progetto salvato: {saved.name}")
+        self.status_var.set(f"Project saved: {saved.name}")
 
     def open_project(self) -> None:
         options: dict[str, Any] = {
-            "title": "Apri progetto da qualsiasi cartella",
-            "filetypes": [("Progetto Sprite Grid Studio", "*.json")],
+            "title": "Open a project from any folder",
+            "filetypes": [("Sprite Grid Studio Project", "*.json")],
         }
         initial_directory = self._browser_initial_directory()
         if initial_directory:
@@ -1631,9 +1631,9 @@ class StudioApp(tk.Tk):
             self._set_settings(settings)
             self.fps_var.set(fps)
             self._reanalyze_with_pairs(pairs)
-            self.status_var.set(f"Progetto aperto: {path.name}")
+            self.status_var.set(f"Project opened: {path.name}")
         except (OSError, ValueError, KeyError, TypeError) as error:
-            messagebox.showerror("Apertura non riuscita", str(error), parent=self)
+            messagebox.showerror("Open failed", str(error), parent=self)
 
 
 def main(argv: list[str] | None = None) -> int:

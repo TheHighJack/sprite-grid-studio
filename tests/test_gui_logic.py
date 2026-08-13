@@ -172,7 +172,7 @@ class GuiLogicTests(unittest.TestCase):
 
         self.assertEqual(displayed, [(89, 152)])
         self.assertAlmostEqual(fake._frame_size_ratio, 103 / 176)
-        self.assertIn("PER ANIMAZIONE", str(label["text"]))
+        self.assertIn("PER ANIMATION", str(label["text"]))
 
     def test_switching_to_separate_mode_clears_old_character_scaler(self) -> None:
         lock = SimpleNamespace(value=False)

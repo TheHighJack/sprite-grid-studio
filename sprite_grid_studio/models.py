@@ -62,7 +62,7 @@ class Margins:
 
     def validated(self) -> "Margins":
         if min(self.left, self.top, self.right, self.bottom) < 0:
-            raise ValueError("Il padding non può essere negativo.")
+            raise ValueError("Padding cannot be negative.")
         return self
 
 
@@ -77,14 +77,14 @@ class GridSpec:
 
     def validated(self, image_size: tuple[int, int], frame_count: int) -> "GridSpec":
         if min(self.columns, self.rows, self.cell_width, self.cell_height) <= 0:
-            raise ValueError("La griglia deve avere valori maggiori di zero.")
+            raise ValueError("Grid values must be greater than zero.")
         if self.columns * self.rows < frame_count:
-            raise ValueError("La griglia non contiene tutti i frame del JSON.")
+            raise ValueError("The grid does not contain every JSON frame.")
         width, height = image_size
         if self.origin_x + self.columns * self.cell_width > width:
-            raise ValueError("La griglia supera la larghezza della PNG.")
+            raise ValueError("The grid exceeds the PNG width.")
         if self.origin_y + self.rows * self.cell_height > height:
-            raise ValueError("La griglia supera l'altezza della PNG.")
+            raise ValueError("The grid exceeds the PNG height.")
         return self
 
     def origin_for(self, index: int) -> tuple[int, int]:
@@ -112,20 +112,20 @@ class AnalysisSettings:
 
     def validated(self) -> "AnalysisSettings":
         if not 0 <= self.alpha_threshold <= 254:
-            raise ValueError("La soglia alpha deve essere compresa tra 0 e 254.")
+            raise ValueError("The alpha threshold must be between 0 and 254.")
         if not 0 <= self.background_tolerance <= 255:
-            raise ValueError("La tolleranza sfondo deve essere compresa tra 0 e 255.")
+            raise ValueError("Background tolerance must be between 0 and 255.")
         if self.anchor_mode not in {"grid", "feet"}:
-            raise ValueError("L'ancoraggio deve essere 'grid' oppure 'feet'.")
+            raise ValueError("Anchor mode must be 'grid' or 'feet'.")
         if (self.frame_size_width is None) != (self.frame_size_height is None):
-            raise ValueError("Specificare insieme larghezza e altezza del frame_size.")
+            raise ValueError("Specify frame_size width and height together.")
         if self.frame_size_width is not None and self.frame_size_height is not None:
             if self.frame_size_width <= 0 or self.frame_size_height <= 0:
-                raise ValueError("Il frame_size manuale deve essere maggiore di zero.")
+                raise ValueError("Manual frame_size values must be greater than zero.")
         if self.frame_size_driver not in {"width", "height"}:
-            raise ValueError("La dimensione guida deve essere 'width' oppure 'height'.")
+            raise ValueError("The driving dimension must be 'width' or 'height'.")
         if self.frame_size_target is not None and self.frame_size_target <= 0:
-            raise ValueError("La dimensione guida del frame_size deve essere maggiore di zero.")
+            raise ValueError("The frame_size driving dimension must be greater than zero.")
         self.padding.validated()
         return self
 

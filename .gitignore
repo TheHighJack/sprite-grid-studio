@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.DS_Store
+.venv/
+venv/
+build/
+dist/
+
+# Local project files can contain absolute paths to private sprite assets.
+examples/*.sgs.json

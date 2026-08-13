@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sprite-grid-studio"
+version = "1.5.0"
+description = "GUI e CLI per generare JSON pixel-perfect da spritesheet su griglia"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = ["Pillow>=10.0,<12"]
+
+[project.scripts]
+sprite-grid-studio = "sprite_grid_studio.cli:main"
+
+[project.gui-scripts]
+sprite-grid-studio-gui = "sprite_grid_studio.gui:main"
+
+[tool.setuptools.packages.find]
+include = ["sprite_grid_studio*"]
